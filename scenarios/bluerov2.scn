@@ -244,7 +244,7 @@
 			</propeller>
 		</actuator>
 
-		<sensor name="odometry" type="odometry" rate="100.0">
+		<sensor name="odometry" type="odometry" rate="5">
 			<!-- <noise position="0.05" velocity="0.01" angle="0.1" angular_velocity="0.05"/> -->
 			<link name="base_link"/>
 			<origin rpy="0.0 0.0 0.0" xyz="0.0 0.0 0.0"/>

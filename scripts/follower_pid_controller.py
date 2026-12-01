@@ -28,7 +28,10 @@ FOLLOW_DISTANCE = 1.0
 
 # Position controller
 KP_POSITION = 0.5
-MAX_COMMAND = 0.35
+KI_POSITION = 0.05
+KD_POSITION = 0.05
+MAX_POSITION_INTEGRAL = 1.0
+#MAX_COMMAND = 0.35
 
 # Heading controller
 KP_YAW = 0.3
@@ -164,6 +167,7 @@ class FollowerController(Node):
         )
         self.last_yaw_command = 0.0
         self.last_control_time = time.monotonic()
+        self.reset_position_controller()
 
         # Control timer: 20 Hz
         self.timer = self.create_timer(
@@ -199,6 +203,19 @@ class FollowerController(Node):
     def halt(self):
         self.send_control(0.0, 0.0, 0.0, 0.0)
         self.last_yaw_command = 0.0
+        self.reset_position_controller()
+
+    def reset_position_controller(self):
+        self.position_integrals = {
+            'forward': 0.0,
+            'lateral': 0.0,
+            'vertical': 0.0,
+        }
+        self.previous_position_errors = {
+            'forward': None,
+            'lateral': None,
+            'vertical': None,
+        }
 
     # --------------------------------------------------------
     # MAIN CONTROL LOOP
@@ -208,6 +225,10 @@ class FollowerController(Node):
         now = time.monotonic()
         dt = now - self.last_control_time
         self.last_control_time = now
+        position_dt = dt
+        if position_dt <= 0.0 or position_dt > 0.5:
+            self.reset_position_controller()
+            position_dt = 0.0
 
         # Get AprilTag pose relative to follower camera
         try:
@@ -255,28 +276,53 @@ class FollowerController(Node):
         error_y = desired_y
         error_z = desired_z
 
-        # One proportional position controller.
         # ROS optical frame:
         # X = right, Y = down, Z = forward.
-        forward_command = KP_POSITION * error_z
-        lateral_command = KP_POSITION * error_x
-        vertical_command = -KP_POSITION * error_y
+        position_errors = {
+            'forward': error_z,
+            'lateral': error_x,
+            'vertical': -error_y,
+        }
+        position_commands = {}
+        for axis, error in position_errors.items():
+            integral = self.position_integrals[axis] + error * position_dt
+            integral = max(
+                -MAX_POSITION_INTEGRAL,
+                min(MAX_POSITION_INTEGRAL, integral)
+            )
+            previous_error = self.previous_position_errors[axis]
+            derivative = (
+                0.0
+                if previous_error is None or position_dt == 0.0
+                else (error - previous_error) / position_dt
+            )
+            self.position_integrals[axis] = integral
+            self.previous_position_errors[axis] = error
+            position_commands[axis] = (
+                KP_POSITION * error
+                + KI_POSITION * integral
+                + KD_POSITION * derivative
+            )
+
+        forward_command = position_commands['forward']
+        lateral_command = position_commands['lateral']
+        vertical_command = position_commands['vertical']
 
         # Limit movement commands
-        forward_command = max(
-            -MAX_COMMAND,
-            min(MAX_COMMAND, forward_command)
-        )
+        # forward_command = max(
+        #     -MAX_COMMAND,
+        #     min(MAX_COMMAND, forward_command)
+        # )
 
-        lateral_command = max(
-            -MAX_COMMAND,
-            min(MAX_COMMAND, lateral_command)
-        )
+        # lateral_command = max(
+        #     -MAX_COMMAND,
+        #     min(MAX_COMMAND, lateral_command)
+        # )
 
-        vertical_command = max(
-            -MAX_COMMAND,
-            min(MAX_COMMAND, vertical_command)
-        )
+        # vertical_command = max(
+        #     -MAX_COMMAND,
+        #     min(MAX_COMMAND, vertical_command)
+        # )
 
         # Track the tag center to keep it in view during leader turns.
         bearing = math.atan2(tag_x, tag_z)

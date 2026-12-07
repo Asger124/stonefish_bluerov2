@@ -96,6 +96,13 @@ This will complain about link 1 down as SITL is not getting anything from simula
 
 At this point, you are setup and should be able to control the vehicle using QGC or BlueROV2 driver of your choice. 
 
+The `scripts/experimentMissions` directory contains open-loop leader missions
+for forward, forward-and-lateral, and vertical movement. The forward-and-lateral
+mission alternates left and right three times, with forward-only intervals; the
+vertical mission alternates up and down with pauses. The missions accept `--connection`
+to select the ArduSub MAVLink endpoint. Run them with Python; they do not hold
+position or depth and do not guarantee a return to the starting position.
+
 You can use a barebones ROS2 driver from here: https://github.com/bvibhav/bluerov2_interface
 
 # Running Rover/Boat Simulation

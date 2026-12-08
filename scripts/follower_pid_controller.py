@@ -57,6 +57,11 @@ def rotate_vector_by_quaternion(vector, q):
     Rotate a 3D vector using a ROS quaternion.
 
     Quaternion order: x, y, z, w.
+
+    This method is only needed because we want to stay 1 meter away from the tag's center, 
+    which is located on the back of the leader. The rotation of the tag is calculated by apriltag,
+    but since we need some additional math to translate that rotation to a point that is 1 meter behind the tags center,
+    in the right direction. This is what this method does. 
     """
 
     qx = q.x
@@ -169,7 +174,7 @@ class FollowerController(Node):
         self.last_control_time = time.monotonic()
         self.reset_position_controller()
 
-        # Control timer: 20 Hz
+        # Control timer: 20 Hz we could change this, since the aprli tag detection probably is not publishing that fast.
         self.timer = self.create_timer(
             0.05,
             self.control_loop

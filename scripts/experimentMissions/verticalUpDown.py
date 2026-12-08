@@ -6,10 +6,10 @@ import time
 from pymavlink import mavutil
 
 CONN = "tcp:127.0.0.1:5762"
-UP_INPUT = 600
-DOWN_INPUT = 400
+UP_INPUT = 750
+DOWN_INPUT = 250
 INITIAL_WAIT = 3.0
-VERTICAL_TIME = 2.0
+VERTICAL_TIME = 5.0
 PAUSE_TIME = 3.0
 FINAL_WAIT = 2.0
 SEND_INTERVAL = 0.05
@@ -81,10 +81,10 @@ def main():
         print("Armed")
 
         run_phase(m, "Initial neutral", INITIAL_WAIT)
-        for i in range(1, 4):
-            run_phase(m, f"Up {i}", VERTICAL_TIME, z=UP_INPUT)
+        for i in range(1, 3):
+            run_phase(m, f"Up {i}", VERTICAL_TIME,x=300, z=UP_INPUT)
             run_phase(m, "Pause", PAUSE_TIME)
-            run_phase(m, f"Down {i}", VERTICAL_TIME, z=DOWN_INPUT)
+            run_phase(m, f"Down {i}", VERTICAL_TIME,x=300, z=DOWN_INPUT)
             run_phase(m, "Pause", PAUSE_TIME)
         run_phase(m, "Final neutral", FINAL_WAIT)
     finally:

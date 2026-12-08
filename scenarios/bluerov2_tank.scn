@@ -96,7 +96,7 @@
 		<arg name="vehicle_name" value="bluerov2_2"/>
 		<arg name="fixed" value="false"/>
 		<!-- <arg name="fixed" value="true"/> -->
-		<arg name="position" value="0.0 0.0 3.0"/>
+		<arg name="position" value="-1.0 0.0 3.0"/>
 		<arg name="orientation" value="0.0 0.0 0.0"/>
 	</include>
 
